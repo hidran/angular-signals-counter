@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, computed, effect, signal} from '@angular/core';
 
 @Component({
   selector: 'app-counter',
@@ -7,25 +7,35 @@ import {Component} from '@angular/core';
   styleUrl: './counter.css'
 })
 export class Counter {
-  count = 0;
+  count = signal<number>(0);
+  isOddNumber = computed(() => this.count() % 2 !== 0);
+  countValue = 0;
 
+  constructor() {
+    effect(() => {
+      const count = this.count();
+      console.log('Count ', count);
+      //localStorage.setItem('counter', JSON.stringify(count));
+    });
+  }
 
   decrement(): void {
-    if (this.count > 0) {
-      this.count--;
+
+    if (this.count() > 0) {
+      this.count.update(value => value - 1);
     }
 
   }
 
   reset(): void {
-    this.count = 0;
+    this.count.set(0);
   }
 
   increment(): void {
-    this.count++;
+    this.count.update(value => value + 1);
   }
 
-  isNumberOdd(): boolean {
-    return this.count % 2 !== 0;
+  readCount() {
+    this.countValue = this.count();
   }
 }
